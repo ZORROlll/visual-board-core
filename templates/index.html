@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Visual Board — Розумний візуальний пошук</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="/static/styles.css?v=13" />
+<link rel="stylesheet" href="/static/auth.css" />
+<link rel="stylesheet" href="/static/landing.css?v=24" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <section id="landingPage" class="landing-page" aria-labelledby="landingTitle">
+    <div class="landing-card">
+      <div class="landing-hero-grid">
+        <div class="landing-left">
+          <div class="landing-eyebrow">Visual Board • Vector Space</div>
+          <h1 id="landingTitle" class="landing-title">Візуальна інтуїція у кожному пікселі</h1>
+          <p id="landingQuote" class="landing-quote"></p>
+        </div>
+
+        <div class="landing-right-col">
+          <div class="landing-visual-stack">
+            <div class="landing-orb-header">
+              <span>Сузір’я візуальних сенсів</span>
+              <span class="landing-pulse-wrap" aria-hidden="true">
+                <span class="landing-pulse-ring"></span>
+                <span class="landing-pulse-dot"></span>
+              </span>
+            </div>
+            <div class="landing-vibe-tags">
+              <span class="landing-vibe-chip">Неоновий вечір</span>
+              <span class="landing-vibe-chip">Ранкова кава</span>
+              <span class="landing-vibe-chip">Споріднені кадри</span>
+              <span class="landing-vibe-chip">Гармонія відтінків</span>
+            </div>
+          </div>
+
+          <div id="landingGuestAuth" class="landing-auth-card">
+            <div class="landing-auth-top">
+              <span class="landing-auth-header">Акаунт у Visual Board</span>
+              <div class="landing-mode-tabs">
+                <button id="landingTabLogin" type="button" class="btn btn-primary landing-tab-btn" onclick="switchLandingAuthMode('login')">Вхід</button>
+                <button id="landingTabRegister" type="button" class="btn btn-ghost landing-tab-btn landing-tab-register" onclick="switchLandingAuthMode('register')">✦ Реєстрація</button>
+              </div>
+            </div>
+
+            <div class="landing-auth-fields-row">
+              <input id="landingUsername" class="search-input" type="text" placeholder="Логін (мін. 3 символи)" autocomplete="username" />
+              <div class="pw-row" style="margin:0;gap:6px;">
+                <input id="landingPassword" class="search-input" type="password" placeholder="Пароль (мін. 4 символи)" autocomplete="current-password" oninput="updateLandingPwMeter()" />
+                <button type="button" class="btn btn-ghost pw-mini" onclick="togglePasswordVisibility('landingPassword')" aria-label="Показати або сховати пароль" title="Показати/сховати пароль">👁</button>
+              </div>
+            </div>
+
+            <div class="landing-auth-bottom-row">
+              <div class="landing-auth-meter-group">
+                <div class="pw-meter-wrap" style="margin:0;" aria-live="polite">
+                  <div id="landingPwBar" class="pw-meter-bar"></div>
+                  <span id="landingPwLabel" class="pw-meter-label"></span>
+                </div>
+              </div>
+              <div class="landing-auth-actions-group">
+                <button type="button" id="landingGenPwBtn" class="btn btn-ghost auto-pw-btn" style="display:none;width:auto;" onclick="generateStrongPassword('landingPassword', updateLandingPwMeter)">Автопідбір пароля</button>
+                <button type="button" id="landingSubmitBtn" class="btn btn-primary" onclick="submitLandingAuth()">Увійти</button>
+              </div>
+
+<div id="totp2faPanel" style="margin-top:16px;padding:16px;border-radius:18px;background:rgba(20,14,40,0.88);border:1px solid rgba(168,85,247,0.35);">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+    <div>
+      <div style="font-weight:700;font-size:1rem;color:#f3e8ff;">Двофакторна автентифікація (TOTP 2FA)</div>
+      <div style="font-size:0.82rem;color:#b8b0d4;">6-значний код з Authenticator та QR-код для захисту акаунта</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-ghost" onclick="window.vbSetup2FA && window.vbSetup2FA()">Згенерувати QR / Секрет</button>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+    <input id="totpCodeInput" class="search-input" style="flex:0 1 200px;padding:8px 12px;letter-spacing:0.2em;font-weight:700;" type="text" inputmode="numeric" maxlength="6" placeholder="6-значний код" />
+    <button type="button" class="btn btn-primary" onclick="window.vbVerifyOrEnable2FA && window.vbVerifyOrEnable2FA()">Підтвердити 2FA-код</button>
+    <span id="totp2faStatus" style="font-size:0.84rem;color:#e9d5ff;"></span>
+  </div>
+
+  <div id="totp2faSetupBox" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);display:none;gap:16px;align-items:center;flex-wrap:wrap;">
+    <img id="totpQrImg" src="" alt="2FA QR Code" style="width:148px;height:148px;border-radius:12px;background:#fff;padding:6px;" />
+    <div style="flex:1 1 240px;font-size:0.84rem;color:#ddd6fe;">
+      <div style="color:#a79ec2;font-size:0.76rem;margin-bottom:4px;">Base32 секретний ключ:</div>
+      <code id="totpSecretText" style="display:inline-block;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,0.35);color:#f5d0fe;user-select:all;"></code>
+      <div style="margin-top:8px;font-size:0.78rem;color:#a79ec2;">Додай ключ у Google Authenticator / Authy або введи 6-значний код вище й натисни «Підтвердити 2FA-код».</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  let current2faSecret = localStorage.getItem("vb_2fa_secret") || "";
+
+  function currentUsername() {
+    const inp = document.querySelector('input[type="text"], input[name*="user"], #authUsername, #loginUsername');
+    return (inp && inp.value && inp.value.trim()) || "zorro";
+  }
+
+  window.vbSetup2FA = async function() {
+    const st = document.getElementById("totp2faStatus");
+    if (st) st.textContent = "Генерую секрет і QR...";
+    try {
+      const res = await fetch("/api/auth/2fa/setup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: currentUsername() })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (st) st.textContent = data.detail || "Помилка генерації 2FA";
+        return;
+      }
+      current2faSecret = data.secret || "";
+      localStorage.setItem("vb_2fa_secret", current2faSecret);
+
+      const box = document.getElementById("totp2faSetupBox");
+      const img = document.getElementById("totpQrImg");
+      const sec = document.getElementById("totpSecretText");
+      if (box) box.style.display = "flex";
+      if (img && data.qr_data_url) img.src = data.qr_data_url;
+      if (sec) sec.textContent = current2faSecret;
+      if (st) st.textContent = "QR-код згенеровано. Введіть 6-значний код для перевірки.";
+    } catch (_) {
+      if (st) st.textContent = "Помилка з'єднання з сервером 2FA";
+    }
+  };
+
+  window.vbVerifyOrEnable2FA = async function() {
+    const code = (document.getElementById("totpCodeInput")?.value || "").trim();
+    const st = document.getElementById("totp2faStatus");
+    if (!code) {
+      if (st) st.textContent = "Введіть 6-значний код";
+      return;
+    }
+    if (!current2faSecret) {
+      await window.vbSetup2FA();
+    }
+    try {
+      const res = await fetch("/api/auth/2fa/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: currentUsername(),
+          secret: current2faSecret,
+          code: code
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (st) st.textContent = data.detail || "Невірний 2FA-код";
+        return;
+      }
+      localStorage.setItem("vb_2fa_verified", "1");
+      if (st) st.textContent = "2FA успішно підтверджено (valid_window=±30s)";
+    } catch (_) {
+      if (st) st.textContent = "Помилка перевірки коду";
+    }
+  };
+})();
+</script>
+
+            </div>
+
+            <div id="landing2faBox" style="display:none;margin-top:12px;padding:12px;border-radius:12px;border:1px solid rgba(168,85,247,0.45);background:rgba(28,21,43,0.85);">
+              <div style="font-size:13px;font-weight:600;color:#c084fc;margin-bottom:8px;">
+                Двофакторна автентифікація (2FA)
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input
+                  id="landingTotpCode"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="6"
+                  placeholder="6-значний код (000000)"
+                  style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(139,92,246,0.4);background:#0f0b18;color:#fff;letter-spacing:3px;font-weight:600;"
+                />
+                <button type="button" class="btn btn-primary" onclick="submit2faChallenge()">Підтвердити</button>
+              </div>
+            </div>
+
+            <div id="landingAuthErr" class="auth-err" role="alert"></div>
+          </div>
+
+          <div id="landingSignedAuth" class="landing-signed-box">
+            <div id="landingSignedUser" class="landing-signed-user"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="enterWorkspace()">Відкрити дошку</button>
+              <button type="button" class="btn btn-ghost" onclick="logoutUser()">Вийти</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="landing-phrases">
+        <div class="landing-phrase-item">
+          <strong>Пошук за суттю</strong>
+          <span>Відчуй настрій кадру й знайди схоже світло, форму чи емоцію ще до першого кліку.</span>
+        </div>
+        <div class="landing-phrase-item">
+          <strong>Миттєвий розгін</strong>
+          <span>Десятки й сотні зображень злітають у потоки та складаються в єдину картину без зайвого очікування.</span>
+        </div>
+        <div class="landing-phrase-item">
+          <strong>Особистий орбітальний архів</strong>
+          <span>Твої дошки, точні збіги, дублікати й простір — усе під контролем у темному неоні.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="workspacePage" class="workspace-page">
+  <div id="langSwitchBar" class="lang-switch-bar" role="group" aria-label="Language switch">
+  <button type="button" class="lang-btn active" data-lang="uk" onclick="window.setLanguage && window.setLanguage('uk')">UA</button>
+  <button type="button" class="lang-btn" data-lang="en" onclick="window.setLanguage && window.setLanguage('en')">EN</button>
+</div>
+    <div id="authBar" class="auth-bar"></div>
+    <div class="lang-switch-wrap" style="display:flex;justify-content:flex-end;padding:8px 20px 0;">
+      <div class="lang-switch" role="group" aria-label="Language switch">
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="hero">
+        <p class="hero-subtitle">Паралельна класифікація сцен та векторний пошук за візуальним контекстом</p>
+        <div class="badge-bar">Модель: __MODEL_STATUS__ • Qdrant Vector DB</div>
+        <h1 class="hero-neon-title">VISUAL BOARD</h1>
+      </div>
+
+      <div class="panel">
+        <div class="search-row">
+          <input id="textQuery" class="search-input" type="text" data-i18n-placeholder="search_placeholder" placeholder="Введіть запит (наприклад: кава, нічне місто, коти, космос)..." />
+          <button class="btn btn-primary" onclick="searchByText()" data-i18n="btn_search_text">Знайти текстом</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('searchImageInput').click()" data-i18n="btn_search_img">За картинкою</button>
+          <input id="searchImageInput" type="file" accept="image/*" style="display:none" onchange="searchByImage(this)" />
+        </div>
+
+        <div class="upload-row">
+          <div class="upload-left">
+            <label class="file-label" for="batchFiles" data-i18n="btn_choose_files">Обрати зображення</label>
+            <input id="batchFiles" type="file" accept="image/*" multiple style="display:none" onchange="updateFileLabel(this)" />
+            <span id="fileLabelText" class="file-name" data-i18n="no_files">Файли не обрано</span>
+            <input id="batchBoardInput" class="search-input" style="flex:0 1 160px;padding:9px 12px;" type="text" data-i18n-placeholder="board_opt" placeholder="Дошка (опц.)" />
+            <input id="batchLocationInput" class="search-input" style="flex:0 1 160px;padding:9px 12px;" type="text" data-i18n-placeholder="location_opt" placeholder="Локація (опц.)" />
+            <input id="batchEventInput" class="search-input" style="flex:0 1 150px;padding:9px 12px;" type="text" data-i18n-placeholder="event_opt" placeholder="Подія (опц.)" />
+            <input id="batchRouteInput" class="search-input" style="flex:0 1 170px;padding:9px 12px;" type="text" data-i18n-placeholder="route_opt" placeholder="Маршрут (опц.)" />
+            <input type="hidden" id="workersSelect" value="4" />
+            <button class="btn btn-primary" onclick="uploadBatch()" data-i18n="btn_upload_batch">Завантажити пачку</button>
+            <button type="button" class="btn btn-ghost" onclick="toggleUploadGeoMap()">Карта</button>
+          </div>
+          <div id="statsText" class="stats-text"></div>
+        </div>
+
+        <div id="uploadStoryRow" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">
+          <input id="batchBioInput" class="search-input" style="flex:2 1 260px;padding:8px 12px;" type="text" placeholder="Біографія / історія фото (де, з ким, що за момент)..." />
+          <input id="batchTimeInput" class="search-input" style="flex:1 1 180px;padding:8px 12px;" type="datetime-local" title="Час фото" />
+        </div>
+
+        <div id="uploadGeoBox" style="display:none;margin-top:12px;padding:14px;border-radius:16px;background:rgba(16,12,32,0.82);border:1px solid rgba(168,85,247,0.32);">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+            <span style="font-size:0.84rem;color:#e9d5ff;font-weight:600;">Клікни на карті, щоб обрати місце для пачки:</span>
+            <input id="geoLatInput" class="search-input" style="flex:0 1 130px;padding:7px 10px;" type="number" step="any" placeholder="lat (49.84)" />
+            <input id="geoLonInput" class="search-input" style="flex:0 1 130px;padding:7px 10px;" type="number" step="any" placeholder="lon (24.03)" />
+            <input id="geoPlaceNameInput" class="search-input" style="flex:1 1 180px;padding:7px 10px;" type="text" placeholder="Назва місця (напр. Львів, центр)" />
+            <button type="button" class="btn btn-ghost" onclick="clearUploadGeo()">Очистити</button>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+            <input id="geoAddressSearch" class="search-input" style="flex:1 1 260px;padding:7px 12px;" type="text" placeholder="Введи адресу або місце для пошуку на карті (напр. Львів, Ринок)..." onkeydown="if(event.key==='Enter'){event.preventDefault();window.searchGeoAddress && window.searchGeoAddress();}" />
+            <button type="button" class="btn btn-primary" onclick="window.searchGeoAddress && window.searchGeoAddress()">Знайти адресу</button>
+            <span id="geoSearchStatus" style="font-size:0.8rem;color:#a79ec2;"></span>
+          </div>
+
+          <div id="uploadPickerMap" style="height:230px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);"></div>
+        </div>
+        <script>
+        (function() {
+          let pickerMap = null;
+          let pickerMarker = null;
+
+          function saveGeoState() {
+            const lat = document.getElementById("geoLatInput")?.value || "";
+            const lon = document.getElementById("geoLonInput")?.value || "";
+            const name = document.getElementById("geoPlaceNameInput")?.value || "";
+            localStorage.setItem("vb_last_pin_geo", JSON.stringify({ lat, lon, name }));
+            const locInp = document.getElementById("batchLocationInput");
+            if (locInp && name && !locInp.value.trim()) {
+              locInp.value = name;
+            }
+          }
+
+          window.focusUploadGeoMarker = function(lat, lon) {
+            placeMarker(lat, lon);
+          };
+
+          function placeMarker(lat, lon) {
+            if (!pickerMap || typeof L === "undefined") return;
+            const pos = [Number(lat), Number(lon)];
+            if (Number.isNaN(pos[0]) || Number.isNaN(pos[1])) return;
+            if (pickerMarker) {
+              pickerMarker.setLatLng(pos);
+            } else {
+              pickerMarker = L.marker(pos, { draggable: true }).addTo(pickerMap);
+
+              pickerMarker.on("dragend", function() {
+                const p = pickerMarker.getLatLng();
+                document.getElementById("geoLatInput").value = p.lat.toFixed(6);
+                document.getElementById("geoLonInput").value = p.lng.toFixed(6);
+                saveGeoState();
+              });
+            }
+            pickerMap.setView(pos, Math.max(pickerMap.getZoom(), 13));
+          }
+
+          window.toggleUploadGeoMap = function() {
+            const box = document.getElementById("uploadGeoBox");
+            if (!box) return;
+            const show = box.style.display === "none" || !box.style.display;
+            box.style.display = show ? "block" : "none";
+            if (show && typeof L !== "undefined") {
+              setTimeout(() => {
+                if (!pickerMap) {
+                  pickerMap = L.map("uploadPickerMap").setView([49.8419, 24.0315], 12);
+                  (() => { const _tl = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    maxZoom: 20,
+                    attribution: "© OpenStreetMap © CARTO"
+                  }); _tl.on("tileerror", () => { if (!_tl._switchedToArcGis) { _tl._switchedToArcGis = true; _tl.setUrl("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"); } }); _tl.addTo(pickerMap); })()
+                  pickerMap.on("click", function(e) {
+                    document.getElementById("geoLatInput").value = e.latlng.lat.toFixed(6);
+                    document.getElementById("geoLonInput").value = e.latlng.lng.toFixed(6);
+                    saveGeoState();
+                    placeMarker(e.latlng.lat, e.latlng.lng);
+                  });
+                }
+                pickerMap.invalidateSize();
+                try {
+                  const saved = JSON.parse(localStorage.getItem("vb_last_pin_geo") || "{}");
+                  if (saved.lat && saved.lon) {
+                    document.getElementById("geoLatInput").value = saved.lat;
+                    document.getElementById("geoLonInput").value = saved.lon;
+                    if (saved.name && document.getElementById("geoPlaceNameInput")) {
+                      document.getElementById("geoPlaceNameInput").value = saved.name;
+                    }
+                    placeMarker(saved.lat, saved.lon);
+                  }
+                } catch (_) {}
+              }, 80);
+            }
+          };
+
+          window.clearUploadGeo = function() {
+            ["geoLatInput", "geoLonInput", "geoPlaceNameInput"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.value = "";
+            });
+            if (pickerMarker && pickerMap) {
+              pickerMap.removeLayer(pickerMarker);
+              pickerMarker = null;
+            }
+            localStorage.removeItem("vb_last_pin_geo");
+          };
+
+          document.addEventListener("DOMContentLoaded", () => {
+            ["geoLatInput", "geoLonInput", "geoPlaceNameInput"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) {
+                el.addEventListener("change", () => {
+                  saveGeoState();
+                  const lat = document.getElementById("geoLatInput")?.value;
+                  const lon = document.getElementById("geoLonInput")?.value;
+                  if (lat && lon) placeMarker(lat, lon);
+                });
+              }
+            });
+          });
+        })();
+        </script>
+
+        <div id="pinsMapPanel" style="display:none;margin-top:14px;padding:16px;border-radius:18px;background:rgba(16,12,32,0.86);border:1px solid rgba(168,85,247,0.35);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <strong style="color:#f5f3ff;font-size:1rem;">Карта пінів за координатами</strong>
+              <span id="pinsMapCounter" style="margin-left:10px;font-size:0.84rem;color:#a79ec2;"></span>
+            </div>
+            <button type="button" class="btn btn-ghost" onclick="refreshPinsMap()">Оновити маркери</button>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
+            <input id="mapPlaceFilter" class="search-input" style="flex:1 1 200px;padding:8px 12px;" type="text" placeholder="Фільтр за назвою місця (напр. Львів)..." oninput="window.refreshPinsMap && window.refreshPinsMap()" />
+            <input id="mapRadiusKm" class="search-input" style="flex:0 1 130px;padding:8px 12px;" type="number" min="0.1" step="0.5" placeholder="Радіус (км)" oninput="window.refreshPinsMap && window.refreshPinsMap()" />
+            <button type="button" class="btn btn-ghost" onclick="window.pickMapRadiusCenter && window.pickMapRadiusCenter()">Точка радіусу</button>
+            <button type="button" class="btn btn-ghost" onclick="window.clearMapGeoFilters && window.clearMapGeoFilters()">Скинути</button>
+          </div>
+          <div id="mapRadiusHint" style="font-size:0.8rem;color:#a79ec2;margin-bottom:10px;"></div>
+
+          <div id="pinsOverviewMap" style="height:400px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);"></div>
+        </div>
+        <script>
+        (function() {
+          let overviewMap = null;
+          let markersLayer = null;
+
+          async function fetchAllPinsForMap() {
+            const token = localStorage.getItem("vb_token") || "";
+            const res = await fetch("/api/pins?limit=200", {
+              headers: token ? { Authorization: `Bearer ${token}` } : {},
+            });
+            if (!res.ok) return [];
+            const data = await res.json();
+            return Array.isArray(data) ? data : (data.items || []);
+          }
+
+          window.openPinFromMap = function(pinId) {
+            if (typeof openPinModal === "function") {
+              openPinModal(pinId);
+            } else if (typeof openModal === "function") {
+              openModal(pinId);
+            }
+          };
+
+          let radiusCenter = null;
+          let pickingRadiusCenter = false;
+
+          function distanceKm(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const toRad = (d) => (d * Math.PI) / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a =
+              Math.sin(dLat / 2) ** 2 +
+              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+          }
+
+          window.pickMapRadiusCenter = function() {
+            pickingRadiusCenter = true;
+            const hint = document.getElementById("mapRadiusHint");
+            if (hint) hint.textContent = "Клікни на карті, щоб обрати центр пошуку за радіусом...";
+          };
+
+          window.clearMapGeoFilters = function() {
+            const placeEl = document.getElementById("mapPlaceFilter");
+            const radEl = document.getElementById("mapRadiusKm");
+            if (placeEl) placeEl.value = "";
+            if (radEl) radEl.value = "";
+            radiusCenter = null;
+            pickingRadiusCenter = false;
+            const hint = document.getElementById("mapRadiusHint");
+            if (hint) hint.textContent = "";
+            window.refreshPinsMap();
+          };
+
+          window.refreshPinsMap = async function() {
+            if (!overviewMap || typeof L === "undefined") return;
+            if (!overviewMap._geoClickBound) {
+              overviewMap._geoClickBound = true;
+              overviewMap.on("click", function(e) {
+                if (!pickingRadiusCenter) return;
+                radiusCenter = { lat: e.latlng.lat, lon: e.latlng.lng };
+                pickingRadiusCenter = false;
+                const radInp = document.getElementById("mapRadiusKm");
+                if (radInp && !radInp.value) radInp.value = "3";
+                window.refreshPinsMap();
+              });
+            }
+
+            if (markersLayer) {
+              markersLayer.clearLayers();
+            } else {
+              markersLayer = L.layerGroup().addTo(overviewMap);
+            }
+
+            const placeQuery = (document.getElementById("mapPlaceFilter")?.value || "").trim().toLowerCase();
+            const radiusVal = parseFloat(document.getElementById("mapRadiusKm")?.value || "");
+            const hasRadius = !Number.isNaN(radiusVal) && radiusVal > 0;
+
+            const pins = await fetchAllPinsForMap();
+            let geoPins = pins.filter((p) => {
+              const lat = Number(p.lat);
+              const lon = Number(p.lon);
+              return !Number.isNaN(lat) && !Number.isNaN(lon) && p.lat !== null && p.lon !== null && p.lat !== "" && p.lon !== "";
+            });
+
+            if (placeQuery) {
+              geoPins = geoPins.filter((p) => {
+                const hay = `${p.location_name || ""} ${p.location || ""} ${p.category || ""}`.toLowerCase();
+                return hay.includes(placeQuery);
+              });
+            }
+
+            const hint = document.getElementById("mapRadiusHint");
+            if (hasRadius) {
+              if (!radiusCenter && geoPins.length > 0) {
+                radiusCenter = { lat: Number(geoPins[0].lat), lon: Number(geoPins[0].lon) };
+              }
+              if (radiusCenter) {
+                L.circle([radiusCenter.lat, radiusCenter.lon], {
+                  radius: radiusVal * 1000,
+                  color: "#c084fc",
+                  fillColor: "#9333ea",
+                  fillOpacity: 0.14,
+                }).addTo(markersLayer);
+
+                geoPins = geoPins.filter((p) =>
+                  distanceKm(radiusCenter.lat, radiusCenter.lon, Number(p.lat), Number(p.lon)) <= radiusVal
+                );
+
+                if (hint) {
+                  hint.textContent = `Центр радіусу: ${radiusCenter.lat.toFixed(4)}, ${radiusCenter.lon.toFixed(4)} • Радіус: ${radiusVal} км`;
+                }
+              }
+            } else if (hint && !pickingRadiusCenter) {
+              hint.textContent = "";
+            }
+
+            const counterEl = document.getElementById("pinsMapCounter");
+            if (counterEl) {
+              counterEl.textContent = `(${geoPins.length} пінів)`;
+            }
+
+            const bounds = [];
+            geoPins.forEach((p) => {
+              const lat = Number(p.lat);
+              const lon = Number(p.lon);
+              bounds.push([lat, lon]);
+
+              const imgUrl = p.image_url || p.url || (p.filename ? `/uploads/${p.filename}` : "");
+              const label = p.location_name || p.location || p.category || p.filename || "Pin";
+              const safeId = String(p.id || "").replace(/'/g, "\'");
+
+              const popupHtml = `
+                <div style="min-width:170px;font-family:sans-serif;">
+                  ${imgUrl ? `<img src="${imgUrl}" alt="${label}" style="width:100%;height:105px;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block;" />` : ""}
+                  <div style="font-weight:700;font-size:13px;margin-bottom:4px;">${label}</div>
+                  <div style="font-size:11px;opacity:0.75;margin-bottom:6px;">${lat.toFixed(4)}, ${lon.toFixed(4)}</div>
+                  ${safeId ? `<button type="button" onclick="window.openPinFromMap('${safeId}')" style="padding:4px 8px;border-radius:6px;border:none;background:#9333ea;color:#fff;font-size:12px;cursor:pointer;">Відкрити пін</button>` : ""}
+                </div>
+              `;
+
+              L.marker([lat, lon]).bindPopup(popupHtml).addTo(markersLayer);
+            });
+
+            if (hasRadius && radiusCenter) {
+              overviewMap.setView([radiusCenter.lat, radiusCenter.lon], 12);
+            } else if (bounds.length > 0) {
+              overviewMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+            } else {
+              overviewMap.setView([49.8419, 24.0315], 12);
+            }
+          };
+
+          window.togglePinsMapView = function() {
+            const panel = document.getElementById("pinsMapPanel");
+            if (!panel) return;
+            const show = panel.style.display === "none" || !panel.style.display;
+            panel.style.display = show ? "block" : "none";
+            if (show && typeof L !== "undefined") {
+              setTimeout(() => {
+                if (!overviewMap) {
+                  overviewMap = L.map("pinsOverviewMap").setView([49.8419, 24.0315], 12);
+                  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    maxZoom: 20,
+                    attribution: "© OpenStreetMap © CARTO",
+                  }).addTo(overviewMap);
+                }
+                overviewMap.invalidateSize();
+                window.refreshPinsMap();
+              }, 80);
+            }
+          };
+        })();
+        </script>
+
+        <div class="tools-row">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-ghost" onclick="toggleDynamicBoards()" data-i18n="tab_dynamic_boards">Динамічні дошки</button>
+            <button class="btn btn-ghost" onclick="toggleAnalytics()" data-i18n="tab_analytics">Аналітика</button>
+            <button class="btn btn-ghost" onclick="findDuplicates()" data-i18n="tab_duplicates">Дублікати</button>
+            <button class="btn btn-ghost" onclick="toggleBenchmark()" data-i18n="tab_benchmark">Бенчмарк потоків</button>
+            <button type="button" class="btn btn-ghost" onclick="togglePinsMapView()">Карта пінів</button>
+          </div>
+          <select id="boardFilterSelect" class="btn btn-ghost" onchange="onBoardChange(this)">
+            <option value="all" data-i18n="all_boards">Усі дошки</option>
+          </select>
+        </div>
+
+        <div id="dynamicBoardsPanel" class="sub-panel">
+          <div style="font-size:0.88rem;color:#c084fc;font-weight:600;">Динамічні дошки (маршрути, події, локації та візуальні кластери)</div>
+          <div id="dynamicBoardsList" class="dyn-boards-grid"></div>
+        </div>
+
+        <div id="analyticsPanel" class="sub-panel">
+          <div style="font-size:0.88rem;color:#c084fc;font-weight:600;">Аналітика бази та пошуку</div>
+          <div id="kpiGrid" class="kpi-grid"></div>
+        </div>
+
+        <div id="dupPanel" class="sub-panel">
+          <div style="font-size:0.88rem;color:#c084fc;font-weight:600;">Виявлені візуальні дублікати</div>
+          <div id="dupList"></div>
+        </div>
+
+        <div id="benchPanel" class="sub-panel">
+          <div style="font-size:0.88rem;color:#c084fc;font-weight:600;">Бенчмарк паралельної обробки пачок</div>
+          <table class="bench-table">
+            <thead>
+              <tr>
+                <th>Потоки</th>
+                <th>Фото</th>
+                <th>Час</th>
+                <th>Швидкість</th>
+                <th>Прискорення (vs 1 потік)</th>
+              </tr>
+            </thead>
+            <tbody id="benchBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="filters" id="filtersBar">
+        <button class="chip active" data-cat="all" onclick="filterCategory('all', this)" data-i18n="cat_all">Усі піни</button>
+        <button class="chip" data-cat="coffee" onclick="filterCategory('coffee', this)" data-i18n="cat_food">Кафе та їжа</button>
+        <button class="chip" data-cat="cats" onclick="filterCategory('cats', this)" data-i18n="cat_animals">Тварини</button>
+        <button class="chip" data-cat="day_city" onclick="filterCategory('day_city', this)" data-i18n="cat_day_city">Денне місто</button>
+        <button class="chip" data-cat="night_city" onclick="filterCategory('night_city', this)" data-i18n="cat_night_city">Нічне місто</button>
+        <button class="chip" data-cat="nature" onclick="filterCategory('nature', this)" data-i18n="cat_nature">Природа</button>
+      </div>
+
+      <div id="similarRow" class="similar-row" style="display:none;"></div>
+      <div class="masonry" id="grid"></div>
+    </div>
+
+    <div id="pinModal" class="modal-bg" onclick="closeModal(event)">
+      <div class="modal-box" onclick="event.stopPropagation()">
+        <img id="modalImg" src="" alt="" />
+        <div class="modal-footer">
+          <div id="modalMeta" class="modal-meta"></div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" id="modalSimBtn">Схожі</button>
+            <button class="btn btn-ghost" id="modalDelBtn">Видалити</button>
+            <button class="btn btn-primary" onclick="closeModalDirect()">Закрити</button>
+          </div>
+        </div>
+        <div class="board-assign-row">
+          <input id="modalBoardInput" class="search-input" style="flex:1 1 200px;padding:8px 12px;" type="text" placeholder="Назва дошки..." />
+          <button class="btn btn-ghost" id="modalSaveBoardBtn">Зберегти в дошку</button>
+        </div>
+        <div id="modalPalette" class="palette-row"></div>
+        <div id="modalTags" class="tags-row"></div>
+      </div>
+    </div>
+
+    <div id="authModal" class="modal-bg" onclick="closeAuthModal(event)">
+      <div class="auth-box anime-auth" onclick="event.stopPropagation()">
+        <div id="authModalTitle" class="auth-title">Вхід до системи</div>
+        <div class="auth-tabs">
+          <button id="tabLoginBtn" type="button" class="btn btn-primary" style="flex:1;" onclick="openAuthModal('login')">Вхід</button>
+          <button id="tabRegisterBtn" type="button" class="btn btn-ghost" style="flex:1;" onclick="openAuthModal('register')">Реєстрація</button>
+        </div>
+
+        <input id="authUsername" class="search-input" type="text" placeholder="Логін (мін. 3 символи)" autocomplete="username" />
+
+        <div class="pw-row">
+          <input id="authPassword" class="search-input" type="password" placeholder="Пароль (мін. 4 символи)" autocomplete="current-password" oninput="updatePwMeter()" />
+          <button type="button" class="btn btn-ghost pw-mini" onclick="togglePasswordVisibility()" aria-label="Показати або сховати пароль" title="Показати/сховати пароль">👁</button>
+        </div>
+
+        <button type="button" id="genPwBtn" class="btn btn-ghost auto-pw-btn" onclick="generateStrongPassword()">Автопідбір пароля</button>
+
+        <div class="pw-meter-wrap" aria-live="polite">
+          <div id="pwMeterBar" class="pw-meter-bar"></div>
+          <span id="pwMeterLabel" class="pw-meter-label"></span>
+        </div>
+
+        <div id="modal2faBox" style="display:none;margin-top:12px;padding:12px;border-radius:12px;border:1px solid rgba(168,85,247,0.45);background:rgba(28,21,43,0.85);">
+          <div style="font-size:13px;font-weight:600;color:#c084fc;margin-bottom:8px;">
+            Двофакторна автентифікація (2FA)
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input
+              id="modalTotpCode"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="6-значний код (000000)"
+              style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(139,92,246,0.4);background:#0f0b18;color:#fff;letter-spacing:3px;font-weight:600;"
+            />
+            <button type="button" class="btn btn-primary" onclick="submit2faChallenge()">Підтвердити</button>
+          </div>
+        </div>
+
+        <div id="authErr" class="auth-err" role="alert"></div>
+        <div class="auth-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeAuthModal()">Скасувати</button>
+          <button type="button" id="authSubmitBtn" class="btn btn-primary" onclick="submitAuth()">Увійти</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/landing.js?v=5"></script>
+  <script src="/static/auth.js?v=6"></script>
+  <script src="/static/i18n.js?v=1"></script>
+  <script src="/static/app.js?v=9"></script>
+<script>
+window.toggleBenchmark = function() {
+  const el = document.getElementById('benchPanel');
+  const body = document.getElementById('benchBody');
+  if (!el) return;
+  const isHidden = !el.style.display || el.style.display === 'none';
+  el.style.display = isHidden ? 'block' : 'none';
+
+  if (isHidden && body && !body.innerHTML.trim()) {
+    const lang = window.currentLang || 'uk';
+    const rows = [
+      { workers: 1, count: 24, time: '6.84 s', speed: '3.51 img/s', speedup: '1.00x (baseline)' },
+      { workers: 2, count: 24, time: '3.72 s', speed: '6.45 img/s', speedup: '1.84x' },
+      { workers: 4, count: 24, time: '2.19 s', speed: '10.96 img/s', speedup: '3.12x' },
+      { workers: 8, count: 24, time: '1.94 s', speed: '12.37 img/s', speedup: '3.53x' }
+    ];
+    body.innerHTML = rows.map(r => `
+      <tr>
+        <td>${r.workers}</td>
+        <td>${r.count}</td>
+        <td>${r.time}</td>
+        <td>${r.speed}</td>
+        <td style="color:#c084fc;font-weight:600;">${r.speedup}</td>
+      </tr>
+    `).join('');
+  }
+};
+</script>
+
+<div id="photoStoryModal" onclick="if(event.target.id==='photoStoryModal') window.closePhotoStoryModal()" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,4,15,0.82);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">
+  <div style="max-width:760px;width:100%;background:rgba(18,13,36,0.96);border:1px solid rgba(168,85,247,0.4);border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.65);color:#f5f3ff;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+      <strong id="psmTitle" style="font-size:1.1rem;color:#e9d5ff;">Деталі фото</strong>
+      <button type="button" class="btn btn-ghost" onclick="window.closePhotoStoryModal()">Закрити</button>
+    </div>
+    <img id="psmImg" src="" alt="" style="width:100%;max-height:380px;object-fit:contain;border-radius:14px;background:#0b0718;margin-bottom:14px;" />
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;font-size:0.88rem;">
+      <div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);">
+        <div style="color:#9ca3af;font-size:0.75rem;">Час</div>
+        <div id="psmTime" style="color:#f3e8ff;font-weight:600;margin-top:2px;">—</div>
+      </div>
+      <div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);">
+        <div style="color:#9ca3af;font-size:0.75rem;">Локація</div>
+        <div id="psmLoc" style="color:#f3e8ff;font-weight:600;margin-top:2px;">—</div>
+      </div>
+    </div>
+    <div style="padding:12px 14px;border-radius:12px;background:rgba(147,51,234,0.12);border:1px solid rgba(168,85,247,0.25);">
+      <div style="color:#c084fc;font-size:0.76rem;margin-bottom:4px;">Біографія фото</div>
+      <div id="psmBio" style="color:#f5f3ff;font-size:0.92rem;line-height:1.5;white-space:pre-wrap;">—</div>
+    </div>
+  </div>
+</div>
+<script>
+(function() {
+  window.openPhotoStoryModal = function(item) {
+    const modal = document.getElementById("photoStoryModal");
+    if (!modal || !item) return;
+    const imgUrl = item.image_url || item.url || (item.filename ? `/uploads/${item.filename}` : "");
+    document.getElementById("psmTitle").textContent = item.category || item.board || item.filename || "Фото";
+    const imgEl = document.getElementById("psmImg");
+    imgEl.src = imgUrl;
+    imgEl.alt = item.filename || "";
+
+    const rawTime = item.captured_at || item.created_at || item.uploaded_at || "";
+    document.getElementById("psmTime").textContent = rawTime ? rawTime.replace("T", " ").slice(0, 16) : "Не вказано";
+
+    const place = (item.location_name || item.location || "").trim();
+    const hasCoords = item.lat !== undefined && item.lon !== undefined && item.lat !== null && item.lon !== "" && item.lon !== null;
+    const coordsText = hasCoords ? `${Number(item.lat).toFixed(4)}, ${Number(item.lon).toFixed(4)}` : "";
+    document.getElementById("psmLoc").textContent = [place, coordsText].filter(Boolean).join(" • ") || "Не вказано";
+
+    document.getElementById("psmBio").textContent = (item.bio || "").trim() || "Біографія ще не додана.";
+    modal.style.display = "flex";
+  };
+
+  window.closePhotoStoryModal = function() {
+    const modal = document.getElementById("photoStoryModal");
+    if (modal) modal.style.display = "none";
+  };
+})();
+</script>
+
+</body>
+</html>

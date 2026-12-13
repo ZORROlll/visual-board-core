@@ -1,0 +1,15 @@
+﻿venv/
+__pycache__/
+*.pyc
+*.pth
+*.safetensors
+*.bin
+*.db
+qdrant_storage/
+qdrant_data/
+search_tmp/
+uploaded_images/
+uploads/
+dataset/
+test_images/
+.env

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Visual Board — Профіль</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="/static/styles.css?v=13" />
+<link rel="stylesheet" href="/static/auth.css" />
+<style>
+  :root {
+    --p-accent-1: #9333ea;
+    --p-accent-2: #06b6d4;
+    --p-border: rgba(168, 85, 247, 0.34);
+    --p-glow: rgba(147, 51, 234, 0.35);
+  }
+  body[data-theme-accent="cyan"] {
+    --p-accent-1: #06b6d4;
+    --p-accent-2: #3b82f6;
+    --p-border: rgba(34, 211, 238, 0.38);
+    --p-glow: rgba(6, 182, 212, 0.35);
+  }
+  body[data-theme-accent="rose"] {
+    --p-accent-1: #ec4899;
+    --p-accent-2: #8b5cf6;
+    --p-border: rgba(236, 72, 153, 0.38);
+    --p-glow: rgba(236, 72, 153, 0.35);
+  }
+
+  .p-shell {
+    max-width: 1240px;
+    margin: 72px auto 64px;
+    padding: 0 24px;
+  }
+
+  .p-hero {
+    position: relative;
+    border-radius: 26px;
+    padding: 32px;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(147, 51, 234, 0.22), transparent 45%),
+      radial-gradient(circle at 88% 80%, rgba(6, 182, 212, 0.14), transparent 45%),
+      rgba(16, 12, 32, 0.84);
+    border: 1px solid var(--p-border);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(16px);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 860px) {
+    .p-hero {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .p-user-block {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    min-width: 0;
+  }
+
+  .p-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, var(--p-accent-1), var(--p-accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: #fff;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 0 28px var(--p-glow);
+  }
+
+  .p-name {
+    margin: 0 0 6px;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #f5f3ff;
+    letter-spacing: -0.01em;
+  }
+
+  .p-bio {
+    margin: 0;
+    font-size: 0.94rem;
+    color: #b4accb;
+    line-height: 1.45;
+  }
+
+  .p-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 14px;
+  }
+
+  @media (max-width: 860px) {
+    .p-right {
+      align-items: flex-start;
+    }
+  }
+
+  .p-metrics {
+    display: flex;
+    gap: 12px;
+  }
+
+  .p-metric {
+    padding: 10px 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+    min-width: 96px;
+  }
+
+  .p-metric strong {
+    display: block;
+    font-size: 1.25rem;
+    color: #f3e8ff;
+  }
+
+  .p-metric span {
+    font-size: 0.76rem;
+    color: #9ca3af;
+  }
+
+  .p-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .p-customizer {
+    border-radius: 22px;
+    padding: 24px 28px;
+    background: rgba(16, 12, 32, 0.78);
+    border: 1px solid var(--p-border);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(14px);
+    margin-bottom: 32px;
+  }
+
+  .p-customizer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .p-customizer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+  }
+
+  .p-field label {
+    display: block;
+    font-size: 0.82rem;
+    color: #b4accb;
+    margin-bottom: 8px;
+  }
+
+  .p-swatches {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    height: 40px;
+  }
+
+  .p-swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .p-swatch.active {
+    border-color: #ffffff;
+    transform: scale(1.12);
+  }
+
+  .p-2fa-box {
+    margin-top: 20px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: rgba(12, 8, 26, 0.72);
+    border: 1px solid var(--p-border);
+  }
+
+  .p-2fa-setup {
+    display: none;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .p-2fa-qr {
+    width: 156px;
+    height: 156px;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 6px;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .p-section-title {
+    margin: 0 0 16px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #ede9fe;
+  }
+
+  .p-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  .p-card {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(18, 13, 36, 0.82);
+    border: 1px solid var(--p-border);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .p-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(216, 180, 254, 0.55);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5);
+  }
+  .p-card img {
+    display: block;
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+  }
+  .p-card-cap {
+    padding: 10px 14px;
+    font-size: 0.84rem;
+    color: #e9d5ff;
+    background: rgba(12, 8, 26, 0.9);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .p-cat-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .p-cat-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--p-border);
+    background: rgba(255, 255, 255, 0.04);
+    color: #d8b4fe;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .p-cat-btn:hover {
+    background: rgba(168, 85, 247, 0.16);
+    color: #ffffff;
+  }
+  .p-cat-btn.active {
+    background: linear-gradient(135deg, var(--p-accent-1), var(--p-accent-2));
+    color: #ffffff;
+    border-color: transparent;
+  }
+</style>
+</head>
+<body>
+  <div id="langSwitchBar" class="lang-switch-bar" role="group" aria-label="Language switch">
+    <button type="button" class="lang-btn active" data-lang="uk" onclick="window.setLanguage && window.setLanguage('uk')">UA</button>
+    <button type="button" class="lang-btn" data-lang="en" onclick="window.setLanguage && window.setLanguage('en')">EN</button>
+  </div>
+
+  <main class="p-shell">
+    <section class="p-hero">
+      <div class="p-user-block">
+        <div id="profileAvatar" class="p-avatar">Z</div>
+        <div>
+          <h1 id="profileHandle" class="p-name">@zorro</h1>
+          <p id="profileStatus" class="p-bio">Персональний простір • Visual Board</p>
+        </div>
+      </div>
+
+      <div class="p-right">
+        <div class="p-metrics">
+          <div class="p-metric">
+            <strong id="statPinsCount">0</strong>
+            <span>Пінів</span>
+          </div>
+          <div class="p-metric">
+            <strong id="statBoardsCount">0</strong>
+            <span>Дошок</span>
+          </div>
+        </div>
+
+        <div class="p-btns">
+          <button type="button" class="btn btn-ghost" onclick="toggleProfileSettings()">Налаштування</button>
+          <a href="/" class="btn btn-primary" style="text-decoration:none;">На головну</a>
+          <button type="button" class="btn btn-ghost" onclick="logoutToHome()">Вийти</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="profileSettingsBox" class="p-customizer" style="display:none;">
+      <div class="p-customizer-head">
+        <div>
+          <div style="font-weight:700;color:#f5f3ff;font-size:1rem;">Налаштування профілю та аватарки</div>
+          <div style="font-size:0.82rem;color:#9ca3af;">Зміни зберігаються автоматично для твого акаунта</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label for="avatarFileInput" class="btn btn-ghost" style="cursor:pointer;margin:0;">Завантажити аватарку</label>
+          <input id="avatarFileInput" type="file" accept="image/*" style="display:none" onchange="uploadAvatarFile(this)" />
+          <button type="button" class="btn btn-ghost" onclick="resetAvatar()">Прибрати фото</button>
+        </div>
+      </div>
+
+      <div class="p-customizer-grid">
+        <div class="p-field">
+          <label for="customDisplayName">Ім'я профілю</label>
+          <input id="customDisplayName" class="search-input" type="text" placeholder="Наприклад: Zorro" />
+        </div>
+
+        <div class="p-field">
+          <label for="customBioInput">Короткий опис / статус</label>
+          <input id="customBioInput" class="search-input" type="text" placeholder="Мій візуальний простір..." />
+        </div>
+
+        <div class="p-field">
+          <label>Акцентний колір</label>
+          <div class="p-swatches">
+            <button type="button" class="p-swatch active" data-accent="violet" style="background:linear-gradient(135deg,#9333ea,#06b6d4);" onclick="setProfileAccent('violet', this)" title="Фіолетово-ціан"></button>
+            <button type="button" class="p-swatch" data-accent="cyan" style="background:linear-gradient(135deg,#06b6d4,#3b82f6);" onclick="setProfileAccent('cyan', this)" title="Неоновий ціан"></button>
+            <button type="button" class="p-swatch" data-accent="rose" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);" onclick="setProfileAccent('rose', this)" title="Неоново-рожевий"></button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:12px;align-items:center;">
+        <button type="button" class="btn btn-primary" onclick="saveProfileSettings()">Зберегти</button>
+        <span id="profileSaveMsg" style="font-size:0.85rem;color:#34d399;"></span>
+      </div>
+
+      <div class="p-2fa-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;color:#f5f3ff;font-size:0.96rem;">Двофакторна автентифікація (2FA / TOTP)</div>
+            <div id="twoFaStatusText" style="font-size:0.82rem;color:#9ca3af;margin-top:2px;">
+              Підтвердження входу 6-значним кодом через Google Authenticator або Aegis
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="open2faSetupUI()">Налаштувати 2FA</button>
+        </div>
+
+        <div id="setup2faArea" class="p-2fa-setup">
+          <img id="qr2faImg" class="p-2fa-qr" src="" alt="QR-код для 2FA" />
+          <div style="font-size:0.82rem;color:#c084fc;margin-bottom:10px;">
+            Секретний ключ: <code id="secret2faCode" style="color:#ffffff;font-weight:700;"></code>
+          </div>
+          <div style="display:flex;gap:8px;max-width:340px;align-items:center;">
+            <input
+              id="verify2faSetupInput"
+              class="search-input"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="000000"
+              style="letter-spacing:3px;font-weight:700;"
+            />
+            <button type="button" class="btn btn-primary" onclick="finish2faSetupUI()">Активувати</button>
+          </div>
+          <div id="status2faSetup" style="margin-top:8px;font-size:0.84rem;color:#34d399;"></div>
+        </div>
+      </div>
+    </section>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+      <h2 class="p-section-title" style="margin:0;">Збережені зображення</h2>
+      <div style="display:flex;gap:8px;">
+        <button id="groupByCatBtn" type="button" class="p-cat-btn active" onclick="window.setProfileGroupMode && window.setProfileGroupMode('category')">За категоріями</button>
+        <button id="groupByLocBtn" type="button" class="p-cat-btn" onclick="window.setProfileGroupMode && window.setProfileGroupMode('location')">За локаціями</button>
+      </div>
+    </div>
+
+    <div id="profileCategoryBar" class="p-cat-bar"></div>
+    <div id="profileGrid" class="p-grid"></div>
+  </main>
+
+  <script src="/static/i18n.js?v=2"></script>
+  <script src="/static/auth.js?v=2"></script>
+  <script src="/static/profile.js?v=8"></script>
+<script>
+(function() {
+  const PROFILE_I18N = {
+    uk: {
+      pageTitle: "Visual Board — Профіль",
+      defaultBio: "Персональний простір • Visual Board",
+      pinsLabel: "Пінів",
+      boardsLabel: "Дошок",
+      settingsBtn: "Налаштування",
+      homeBtn: "На головну",
+      logoutBtn: "Вийти",
+      customTitle: "Налаштування профілю та аватарки",
+      customSub: "Зміни зберігаються автоматично для твого акаунта",
+      uploadAvatarBtn: "Завантажити аватарку",
+      resetAvatarBtn: "Прибрати фото",
+      nameLabel: "Ім'я профілю",
+      namePlaceholder: "Наприклад: Zorro",
+      bioLabel: "Короткий опис / статус",
+      bioPlaceholder: "Мій візуальний простір...",
+      accentLabel: "Акцентний колір",
+      saveBtn: "Зберегти",
+      savedMsg: "Збережено",
+      galleryTitle: "Збережені зображення",
+      catAll: "Усі",
+      catLabels: {
+        all: "Усі",
+        coffee: "Кава",
+        cats: "Коти",
+        day_city: "Денне місто",
+        night_city: "Нічне місто",
+        nature: "Природа"
+      }
+    },
+    en: {
+      pageTitle: "Visual Board — Profile",
+      defaultBio: "Personal space • Visual Board",
+      pinsLabel: "Pins",
+      boardsLabel: "Boards",
+      settingsBtn: "Settings",
+      homeBtn: "Home",
+      logoutBtn: "Log out",
+      customTitle: "Profile & avatar settings",
+      customSub: "Changes are saved automatically for your account",
+      uploadAvatarBtn: "Upload avatar",
+      resetAvatarBtn: "Remove photo",
+      nameLabel: "Display name",
+      namePlaceholder: "For example: Zorro",
+      bioLabel: "Short bio / status",
+      bioPlaceholder: "My visual space...",
+      accentLabel: "Accent color",
+      saveBtn: "Save",
+      savedMsg: "Saved",
+      galleryTitle: "Saved images",
+      catAll: "All",
+      catLabels: {
+        all: "All",
+        coffee: "Coffee",
+        cats: "Cats",
+        day_city: "Day city",
+        night_city: "Night city",
+        nature: "Nature"
+      }
+    }
+  };
+
+  function detectLang() {
+    const saved = localStorage.getItem("vb_lang") || localStorage.getItem("lang") || window.currentLang;
+    return saved === "en" ? "en" : "uk";
+  }
+
+  function applyProfileLang(lang) {
+    const normLang = lang === "en" ? "en" : "uk";
+    window.currentLang = normLang;
+    localStorage.setItem("vb_lang", normLang);
+    localStorage.setItem("lang", normLang);
+    document.documentElement.lang = normLang;
+
+    document.querySelectorAll("#langSwitchBar .lang-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.lang === normLang);
+    });
+
+    const t = PROFILE_I18N[normLang];
+    document.title = t.pageTitle;
+
+    const metrics = document.querySelectorAll(".p-metric span");
+    if (metrics[0]) metrics[0].textContent = t.pinsLabel;
+    if (metrics[1]) metrics[1].textContent = t.boardsLabel;
+
+    const btns = document.querySelectorAll(".p-btns .btn");
+    if (btns[0]) btns[0].textContent = t.settingsBtn;
+    if (btns[1]) btns[1].textContent = t.homeBtn;
+    if (btns[2]) btns[2].textContent = t.logoutBtn;
+
+    const headTitle = document.querySelector(".p-customizer-head > div > div:first-child");
+    const headSub = document.querySelector(".p-customizer-head > div > div:last-child");
+    if (headTitle) headTitle.textContent = t.customTitle;
+    if (headSub) headSub.textContent = t.customSub;
+
+    const uploadLbl = document.querySelector('label[for="avatarFileInput"]');
+    const resetBtn = document.querySelector('button[onclick="resetAvatar()"]');
+    if (uploadLbl) uploadLbl.textContent = t.uploadAvatarBtn;
+    if (resetBtn) resetBtn.textContent = t.resetAvatarBtn;
+
+    const labels = document.querySelectorAll(".p-field > label");
+    if (labels[0]) labels[0].textContent = t.nameLabel;
+    if (labels[1]) labels[1].textContent = t.bioLabel;
+    if (labels[2]) labels[2].textContent = t.accentLabel;
+
+    const nameInp = document.getElementById("customDisplayName");
+    const bioInp = document.getElementById("customBioInput");
+    if (nameInp) nameInp.placeholder = t.namePlaceholder;
+    if (bioInp) bioInp.placeholder = t.bioPlaceholder;
+
+    const saveBtn = document.querySelector('button[onclick="saveProfileSettings()"]');
+    if (saveBtn) saveBtn.textContent = t.saveBtn;
+
+    const secTitle = document.querySelector(".p-section-title");
+    if (secTitle) secTitle.textContent = t.galleryTitle;
+
+    const username = window._currentProfileUser || "guest";
+    let prefs = {};
+    try {
+      prefs = JSON.parse(localStorage.getItem(`vb_profile_${username}`) || "{}");
+    } catch (_) {}
+
+    const statusEl = document.getElementById("profileStatus");
+    if (statusEl && !prefs.bio) {
+      statusEl.textContent = t.defaultBio;
+    }
+
+    if (typeof CATEGORY_LABELS === "object") {
+      Object.assign(CATEGORY_LABELS, t.catLabels);
+    }
+    if (typeof renderProfileGallery === "function") {
+      renderProfileGallery();
+    }
+  }
+
+  const prevSetLanguage = window.setLanguage;
+  window.setLanguage = function(lang) {
+    if (typeof prevSetLanguage === "function") {
+      try { prevSetLanguage(lang); } catch (_) {}
+    }
+    applyProfileLang(lang);
+  };
+
+  window.open2faSetupUI = async function() {
+    const statusEl = document.getElementById("status2faSetup");
+    const infoEl = document.getElementById("twoFaStatusText");
+    try {
+      if (typeof start2faSetup !== "function") {
+        throw new Error("Модуль 2FA не завантажено");
+      }
+      const data = await start2faSetup();
+      const area = document.getElementById("setup2faArea");
+      const qrImg = document.getElementById("qr2faImg");
+      const secEl = document.getElementById("secret2faCode");
+      if (secEl) secEl.textContent = data.secret;
+      if (qrImg) {
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(data.otpauth_uri)}`;
+      }
+      if (area) area.style.display = "block";
+      if (statusEl) {
+        statusEl.style.color = "#c084fc";
+        statusEl.textContent = "Відскануйте QR-код або введіть ключ у додатку та підтвердьте 6-значний код.";
+      }
+      if (infoEl) infoEl.textContent = "Очікується підтвердження 6-значним кодом...";
+    } catch (e) {
+      if (statusEl) {
+        statusEl.style.color = "#fb7185";
+        statusEl.textContent = e.message || "Помилка налаштування 2FA";
+      }
+    }
+  };
+
+  window.finish2faSetupUI = async function() {
+    const statusEl = document.getElementById("status2faSetup");
+    const infoEl = document.getElementById("twoFaStatusText");
+    const code = (document.getElementById("verify2faSetupInput")?.value || "").trim();
+    try {
+      if (typeof confirm2faSetup !== "function") {
+        throw new Error("Модуль 2FA не завантажено");
+      }
+      await confirm2faSetup(code);
+      if (statusEl) {
+        statusEl.style.color = "#34d399";
+        statusEl.textContent = "Двофакторну автентифікацію (2FA) активовано!";
+      }
+      if (infoEl) {
+        infoEl.style.color = "#34d399";
+        infoEl.textContent = "2FA увімкнено • При вході запитуватиметься 6-значний код";
+      }
+    } catch (e) {
+      if (statusEl) {
+        statusEl.style.color = "#fb7185";
+        statusEl.textContent = e.message || "Невірний 6-значний код";
+      }
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(async () => {
+      applyProfileLang(detectLang());
+      if (typeof checkMe === "function") {
+        try {
+          await checkMe();
+          const infoEl = document.getElementById("twoFaStatusText");
+          if (infoEl && window.currentUser && window.currentUser.totp_enabled) {
+            infoEl.style.color = "#34d399";
+            infoEl.textContent = "2FA увімкнено • При вході запитуватиметься 6-значний код";
+          }
+        } catch (_) {}
+      }
+    }, 50);
+  });
+})();
+</script>
+
+<div id="photoStoryModal" onclick="if(event.target.id==='photoStoryModal') window.closePhotoStoryModal()" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,4,15,0.82);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">
+  <div style="max-width:760px;width:100%;background:rgba(18,13,36,0.96);border:1px solid rgba(168,85,247,0.4);border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.65);color:#f5f3ff;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+      <strong id="psmTitle" style="font-size:1.1rem;color:#e9d5ff;">Деталі фото</strong>
+      <button type="button" class="btn btn-ghost" onclick="window.closePhotoStoryModal()">Закрити</button>
+    </div>
+    <img id="psmImg" src="" alt="" style="width:100%;max-height:380px;object-fit:contain;border-radius:14px;background:#0b0718;margin-bottom:14px;" />
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;font-size:0.88rem;">
+      <div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);">
+        <div style="color:#9ca3af;font-size:0.75rem;">Час</div>
+        <div id="psmTime" style="color:#f3e8ff;font-weight:600;margin-top:2px;">—</div>
+      </div>
+      <div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);">
+        <div style="color:#9ca3af;font-size:0.75rem;">Локація</div>
+        <div id="psmLoc" style="color:#f3e8ff;font-weight:600;margin-top:2px;">—</div>
+      </div>
+    </div>
+    <div style="padding:12px 14px;border-radius:12px;background:rgba(147,51,234,0.12);border:1px solid rgba(168,85,247,0.25);">
+      <div style="color:#c084fc;font-size:0.76rem;margin-bottom:4px;">Біографія фото</div>
+      <div id="psmBio" style="color:#f5f3ff;font-size:0.92rem;line-height:1.5;white-space:pre-wrap;">—</div>
+    </div>
+  </div>
+</div>
+<script>
+(function() {
+  window.openPhotoStoryModal = function(item) {
+    const modal = document.getElementById("photoStoryModal");
+    if (!modal || !item) return;
+    const imgUrl = item.image_url || item.url || (item.filename ? `/uploads/${item.filename}` : "");
+    document.getElementById("psmTitle").textContent = item.category || item.board || item.filename || "Фото";
+    const imgEl = document.getElementById("psmImg");
+    imgEl.src = imgUrl;
+    imgEl.alt = item.filename || "";
+
+    const rawTime = item.captured_at || item.created_at || item.uploaded_at || "";
+    document.getElementById("psmTime").textContent = rawTime ? rawTime.replace("T", " ").slice(0, 16) : "Не вказано";
+
+    const place = (item.location_name || item.location || "").trim();
+    const hasCoords = item.lat !== undefined && item.lon !== undefined && item.lat !== null && item.lon !== "" && item.lon !== null;
+    const coordsText = hasCoords ? `${Number(item.lat).toFixed(4)}, ${Number(item.lon).toFixed(4)}` : "";
+    document.getElementById("psmLoc").textContent = [place, coordsText].filter(Boolean).join(" • ") || "Не вказано";
+
+    document.getElementById("psmBio").textContent = (item.bio || "").trim() || "Біографія ще не додана.";
+    modal.style.display = "flex";
+  };
+
+  window.closePhotoStoryModal = function() {
+    const modal = document.getElementById("photoStoryModal");
+    if (modal) modal.style.display = "none";
+  };
+})();
+</script>
+
+</body>
+</html>
